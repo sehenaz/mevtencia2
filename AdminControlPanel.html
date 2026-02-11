@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#3f51b5">
+<title>MEVTENCIA – Admin Control Panel</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,sans-serif;
+background:linear-gradient(135deg,#667eea,#764ba2);
+min-height:100vh;padding:20px
+}
+.container{max-width:1100px;margin:auto}
+.header{
+background:#fff;padding:30px;border-radius:15px;
+box-shadow:0 10px 30px rgba(0,0,0,.2);
+text-align:center;margin-bottom:30px
+}
+.header h1{color:#3f51b5}
+.header .sub{color:#6b7280;margin-top:6px;font-size:14px}
+.top-actions{margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.linkbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 14px;border-radius:12px;text-decoration:none;font-weight:800;font-size:14px}
+.linkbtn.primary{background:linear-gradient(135deg,#3f51b5,#5c6bc0);color:#fff;box-shadow:0 12px 26px rgba(63,81,181,.25)}
+.linkbtn.ghost{background:#fff;color:#3f51b5;border:2px solid rgba(63,81,181,.20)}
+
+.card{
+background:#fff;padding:30px;border-radius:15px;
+box-shadow:0 10px 30px rgba(0,0,0,.2);margin-bottom:25px
+}
+.card h2{
+color:#3f51b5;
+border-bottom:2px solid #3f51b5;
+margin-bottom:20px
+}
+
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:720px){.row2{grid-template-columns:1fr}}
+
+.form-group{margin-bottom:15px}
+.form-group label{display:block;margin-bottom:6px}
+.form-group input,.form-group select{
+width:100%;padding:12px;border:2px solid #ddd;border-radius:10px;min-height:44px
+}
+
+.btn{
+min-height:44px;padding:10px 14px;border:none;border-radius:12px;
+cursor:pointer;font-weight:800;font-size:13px;transition:transform .12s ease,opacity .12s ease
+}
+.btn:active{transform:scale(.99)}
+.btn-primary{background:#3f51b5;color:#fff}
+.btn-success{background:#4caf50;color:#fff}
+.btn-danger{background:#f44336;color:#fff}
+.btn-warning{background:#ff9800;color:#fff}
+.btn-secondary{background:#607d8b;color:#fff}
+
+.employee-table{width:100%;border-collapse:collapse;min-width:860px}
+.employee-table th{background:#3f51b5;color:#fff;padding:12px}
+.employee-table td{padding:10px;border-bottom:1px solid #ddd}
+.table-wrap{overflow:auto;border-radius:14px;border:1px solid rgba(17,24,39,.08)}
+.employee-table tr:hover{background:#f5f7fa}
+
+.status{
+padding:4px 10px;border-radius:12px;
+font-size:12px;font-weight:700
+}
+.allowed{background:#d4edda;color:#155724}
+.denied{background:#f8d7da;color:#721c24}
+
+.alert{padding:15px;border-radius:8px;margin-bottom:20px}
+.alert-success{background:#d4edda;color:#155724}
+.alert-error{background:#f8d7da;color:#721c24}
+.alert-info{background:#d1ecf1;color:#0c5460}
+
+.email-input{
+width:220px;padding:8px 10px;border-radius:10px;border:2px solid #e5e7eb;min-height:40px
+}
+
+.pill{
+display:inline-flex;align-items:center;gap:8px;
+padding:8px 12px;border-radius:999px;
+background:#f5f7fa;border:1px solid #e5e7eb;
+color:#374151;font-size:12px;font-weight:800
+}
+.danger-note{
+background:#fff3cd;border:1px solid #ffeeba;color:#856404;
+padding:12px;border-radius:14px;font-size:12px;line-height:1.5
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+<h1>👑 MEVTENCIA – ADMIN CONTROL PANEL</h1>
+<p class="sub">Admin-controlled Work Mode & Email Authorization (Offline-ready)</p>
+<div class="top-actions">
+  <a class="linkbtn primary" href="index.html">Home</a>
+  <a class="linkbtn ghost" href="resultList.html">Salary History</a>
+  <a class="linkbtn ghost" href="logout.html">Logout</a>
+</div>
+</div>
+
+<div id="alertBox"></div>
+
+<!-- ADD EMPLOYEE -->
+<div class="card">
+<h2>➕ Add Employee</h2>
+<div class="danger-note" style="margin-bottom:14px;">
+  <strong>Security reminder:</strong> This app stores data in the browser (localStorage). Use HTTPS in production and change default admin credentials immediately.
+</div>
+<form id="addForm" onsubmit="addEmployee(event)">
+<div class="row2">
+<div class="form-group">
+<label>Employee ID</label>
+<input id="empId" required placeholder="e.g., mev336 (case-sensitive)">
+</div>
+
+<div class="form-group">
+<label>Name</label>
+<input id="empName" required placeholder="Employee Name">
+</div>
+</div>
+
+<div class="row2">
+  <div class="form-group">
+  <label>Email</label>
+  <input type="email" id="empEmail" required placeholder="email@example.com">
+  </div>
+
+  <div class="form-group">
+  <label>Password</label>
+  <input type="password" id="empPassword" required placeholder="Default: 2026 (recommended)">
+  </div>
+</div>
+
+<div class="form-group">
+<label>Department</label>
+<select id="empDepartment">
+<option>IT</option>
+<option>HR</option>
+<option>Sales</option>
+</select>
+</div>
+
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+  <button class="btn btn-primary" type="submit">Add Employee</button>
+  <button class="btn btn-secondary" type="button" onclick="seedDemo()">Add Demo Employees</button>
+  <button class="btn btn-danger" type="button" onclick="clearAll()">Clear All Data</button>
+</div>
+</form>
+</div>
+
+<!-- EMPLOYEE TABLE -->
+<div class="card">
+<h2>👥 Employee Access Control</h2>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+  <span class="pill">✅ WFO: Always allowed</span>
+  <span class="pill">⚠️ WFH/Flexible: Requires “Send Mail” approval</span>
+</div>
+<div class="table-wrap">
+  <table class="employee-table" aria-label="Employee table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Email (Editable)</th>
+        <th>Department</th>
+        <th>Work Mode</th>
+        <th>Send Mail</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody id="employeeTableBody"></tbody>
+  </table>
+</div>
+</div>
+
+</div>
+
+<script>
+// -----------------------------
+// MEVTENCIA Admin Data Layer
+// -----------------------------
+// Required employee object structure:
+// {
+//   id, name, email, password, department,
+//   workMode: "Work From Office" | "Work From Home" | "Flexible",
+//   mailApproved: boolean
+// }
+
+const LS = {
+  employeeDb: "mevtencia_employeeDatabase",    // object keyed by employee.id (case-sensitive)
+  mailLog: "mevtencia_mailLog",                // array
+  session: "mevtencia_session"                 // { type: "admin" | "employee", ... }
+};
+
+function loadObj(key, fallback) {
+  const raw = localStorage.getItem(key);
+  if (!raw) return fallback;
+  try { return JSON.parse(raw); } catch { return fallback; }
+}
+
+let employeeDatabase = loadObj(LS.employeeDb, {});
+let mailLog = loadObj(LS.mailLog, []);
+
+// Basic access guard
+(function guard() {
+  const s = loadObj(LS.session, null);
+  if (!s || s.type !== "admin") {
+    // Keep it simple: go to admin login
+    window.location.href = "adminLogin.html";
+  }
+})();
+
+function save(){
+localStorage.setItem(LS.employeeDb,JSON.stringify(employeeDatabase));
+localStorage.setItem(LS.mailLog,JSON.stringify(mailLog));
+}
+
+function showAlert(msg,type){
+alertBox.innerHTML=`<div class="alert alert-${type}">${msg}</div>`;
+setTimeout(()=>alertBox.innerHTML="",3000)
+}
+
+function addEmployee(e){
+e.preventDefault();
+const id=empId.value.trim();
+if(!id){ showAlert("Employee ID is required","error"); return; }
+if(employeeDatabase[id]){
+showAlert("Employee already exists","error");return;
+}
+
+employeeDatabase[id]={
+id,
+name:empName.value.trim(),
+email:empEmail.value.trim(),
+password:empPassword.value,
+department:empDepartment.value,
+workMode:"Work From Office",
+mailApproved:false
+};
+
+save();
+showAlert("Employee Added Successfully","success");
+updateTable();
+e.target.reset();
+}
+
+function updateEmail(id,value){
+employeeDatabase[id].email=value.trim();
+save();
+}
+
+function isAllowed(emp){
+  return emp.workMode==="Work From Office" || (emp.workMode!=="Work From Office" && emp.mailApproved===true);
+}
+
+function updateTable(){
+const employees = Object.values(employeeDatabase);
+if(employees.length===0){
+  employeeTableBody.innerHTML = `
+    <tr>
+      <td colspan="8" style="padding:18px;color:#6b7280;text-align:center;">
+        No employees yet. Add one above to get started.
+      </td>
+    </tr>`;
+  return;
+}
+
+employeeTableBody.innerHTML=employees.map(emp=>{
+const allowed = isAllowed(emp);
+const mailBtnClass = emp.mailApproved ? "btn-success" : "btn-warning";
+const mailBtnText = emp.mailApproved ? "Mail Sent" : "Send Mail";
+
+return `
+<tr>
+<td>${emp.id}</td>
+<td>${emp.name}</td>
+
+<td>
+<input class="email-input" value="${emp.email}"
+onchange="updateEmail('${emp.id}',this.value)">
+</td>
+
+<td>${emp.department}</td>
+
+<td>
+<select onchange="setMode('${emp.id}',this.value)">
+<option ${emp.workMode==="Work From Office"?"selected":""}>Work From Office</option>
+<option ${emp.workMode==="Work From Home"?"selected":""}>Work From Home</option>
+<option ${emp.workMode==="Flexible"?"selected":""}>Flexible</option>
+</select>
+</td>
+
+<td>
+<button class="btn ${mailBtnClass}"
+onclick="sendMail('${emp.id}')">
+${mailBtnText}
+</button>
+</td>
+
+<td>
+<span class="status ${allowed?"allowed":"denied"}">
+${allowed?"ALLOWED":"ACCESS DENIED"}
+</span>
+</td>
+
+<td>
+<button class="btn btn-danger" onclick="deleteEmp('${emp.id}')">Delete</button>
+</td>
+</tr>`;
+}).join("");
+}
+
+function setMode(id,mode){
+employeeDatabase[id].workMode=mode;
+employeeDatabase[id].mailApproved=false;
+save();
+showAlert("Work Mode updated by Admin","info");
+updateTable();
+}
+
+function sendMail(id){
+const emp=employeeDatabase[id];
+if(!emp.email){
+  showAlert("Please add an email address before sending approval mail.","error");
+  return;
+}
+emp.mailApproved=true;
+
+mailLog.push({
+to:emp.email,
+subject:"WFH / Flexible Approval – MEVTENCIA",
+message:`Hello ${emp.name}, your ${emp.workMode} request is approved.`,
+date:new Date().toLocaleString()
+});
+
+save();
+showAlert(`Mail sent to ${emp.email}`,"success");
+updateTable();
+}
+
+function deleteEmp(id){
+if(confirm("Delete employee?")){
+delete employeeDatabase[id];
+save();
+updateTable();
+}
+}
+
+function seedDemo(){
+  const demo = [
+    { id:"mev336", name:"Employee One", email:"emp1@example.com", password:"2026", department:"IT", workMode:"Work From Office", mailApproved:false },
+    { id:"mev337", name:"Employee Two", email:"emp2@example.com", password:"2026", department:"HR", workMode:"Work From Home", mailApproved:false },
+    { id:"mev338", name:"Employee Three", email:"emp3@example.com", password:"2026", department:"Sales", workMode:"Flexible", mailApproved:true }
+  ];
+  let added = 0;
+  demo.forEach(d=>{
+    if(!employeeDatabase[d.id]){ employeeDatabase[d.id]=d; added++; }
+  });
+  save();
+  showAlert(`Demo employees added: ${added}`,"success");
+  updateTable();
+}
+
+function clearAll(){
+  if(!confirm("This will delete ALL employees and mail logs on this device. Continue?")) return;
+  employeeDatabase = {};
+  mailLog = [];
+  save();
+  updateTable();
+  showAlert("All admin data cleared.","info");
+}
+
+// Register SW (safe)
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+
+updateTable();
+</script>
+
+</body>
+</html>
